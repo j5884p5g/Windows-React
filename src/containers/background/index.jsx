@@ -75,6 +75,10 @@ export const LockScreen = (props) => {
   const [forgot, setForget] = useState(false);
   const dispatch = useDispatch();
 
+  // Demo: clave fija. Si quieres .env: const LOCK_CODE = import.meta.env.VITE_LOCK_CODE || "1234";
+  const LOCK_CODE = "1234";
+  const [error, setError] = useState("");
+
   const userName = useSelector((state) => state.setting.person.name);
 
   const action = (e) => {
@@ -88,7 +92,6 @@ export const LockScreen = (props) => {
         val = val.substring(0, 4);
         val = !Number(val) ? "" : val;
       }
-
       setPass(val);
     } else if (act == "forgot") setForget(true);
     else if (act == "pinlock") setType(0);
@@ -98,10 +101,15 @@ export const LockScreen = (props) => {
   };
 
   const proceed = () => {
-    setUnLock(true);
-    setTimeout(() => {
-      dispatch({ type: "WALLUNLOCK" });
-    }, 1000);
+    if (password === LOCK_CODE) {
+      setError("");
+      setUnLock(true);
+      setTimeout(() => {
+        dispatch({ type: "WALLUNLOCK" });
+      }, 600);
+    } else {
+      setError("Contraseña incorrecta");
+    }
   };
 
   const action2 = (e) => {
@@ -135,38 +143,82 @@ export const LockScreen = (props) => {
           })}
         </div>
       </div>
-      <div className="fadeinScreen" data-faded={!lock} data-unlock={unlocked}>
+
+      <div
+        className="fadeinScreen flex flex-col items-center"
+        data-faded={!lock}
+        data-unlock={unlocked}
+      >
         <Image
-          className="rounded-full overflow-hidden"
+          className="rounded-full overflow-hidden border border-gray-300 shadow-lg"
           src="img/asset/prof.jpg"
-          w={200}
+          w={140}
           ext
         />
-        <div className="mt-2 text-2xl font-medium text-gray-200">
+        <div className="mt-6 text-2xl font-medium text-gray-200">
           {userName}
         </div>
-        <div className="flex items-center mt-6 signInBtn" onClick={proceed}>
+
+        <div
+          className="flex items-center mt-6 signInBtn hidden"
+          aria-hidden="true"
+        >
           Sign in
         </div>
-        {/*   <input type={passType?"text":"password"} value={password} onChange={action}
-              data-action="inpass" onKeyDown={action2} placeholder={passType?"Password":"PIN"}/>
-          <Icon className="-ml-6 handcr" fafa="faArrowRight" width={14}
-            color="rgba(170, 170, 170, 0.6)" onClick={proceed}/>
+
+        <div className="relative mt-6 flex items-center">
+          <input
+            type={passType ? "password" : "text"}
+            value={password}
+            onChange={action}
+            data-action="inpass"
+            onKeyDown={action2}
+            placeholder={passType ? "Contraseña" : "PIN"}
+            className="w-80 px-4 py-2 bg-black/30 border border-gray-500 rounded text-gray-100 text-sm focus:outline-none focus:ring-1 focus:ring-blue-400"
+          />
+          <Icon
+            className="absolute right-3 cursor-pointer"
+            fafa="faArrowRight"
+            width={16}
+            color="rgba(200, 200, 200, 0.85)"
+            onClick={proceed}
+          />
         </div>
-        <div className="text-xs text-gray-400 mt-4 handcr"
-          onClick={proceed}>
-          {!forgot?`I forgot my ${passType?"password":"pin"}`:"Not my problem"}
+
+        <div
+          className="mt-4 text-sm text-blue-400 cursor-pointer hover:underline"
+          onClick={() => setForget((s) => !s)}
+        >
+          Recuperar contraseña
         </div>
-        <div className="text-xs text-gray-400 mt-6">
-          Sign-in options
-        </div>
+
+        {forgot && (
+          <div className="mt-3 text-sm text-gray-200 bg-black/30 px-3 py-2 rounded text-center max-w-md">
+            Pista: la clave de la demo es 1234
+          </div>
+        )}
+
+        <div className="text-xs text-gray-400 mt-6">Sign-in options</div>
         <div className="lockOpt flex">
-          <Icon src="pinlock" onClick={action} ui width={36}
-            click="pinlock" payload={passType==0}/>
-          <Icon src="passkey" onClick={action} ui width={36}
-            click="passkey" payload={passType==1}/>
-        </div> */}
+          <Icon
+            src="pinlock"
+            onClick={action}
+            ui
+            width={36}
+            click="pinlock"
+            payload={passType == 0}
+          />
+          <Icon
+            src="passkey"
+            onClick={action}
+            ui
+            width={36}
+            click="passkey"
+            payload={passType == 1}
+          />
+        </div>
       </div>
+
       <div className="bottomInfo flex">
         <Icon className="mx-2" src="wifi" ui width={16} invert />
         <Battery invert />

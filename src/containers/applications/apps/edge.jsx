@@ -7,27 +7,19 @@ export const EdgeMenu = () => {
   const [url, setUrl] = useState("https://www.google.com/?igu=1");
   const [ierror, setErr] = useState(true);
   const [isTyping, setTyping] = useState(false);
-  const [hist, setHist] = useState(["https://bing.com", "https://bing.com"]);
+  const [hist, setHist] = useState(["https://www.google.com/?igu=1", "https://www.google.com/?igu=1"]);
   const dispatch = useDispatch();
-
+  const HOME_URL = "https://www.google.com/?igu=1"
   const iframes = {
-    "https://www.google.com/webhp?igu=1": "Google",
-    "https://bing.com": "Bing",
-    "https://www.youtube.com/embed/m0EHSoZzHEA": "Youtube",
-    "https://blueedge.me": "blueedge",
-    "https://andrewstech.me": "\nandrewstech",
-    "https://blueedge.me/unescape": "Unescape",
-    "https://win11.blueedge.me": "Inception",
+    "https://www.google.com/?igu=1": "Google",
+    "https://www.youtube.com/embed/f6wGcMEjf4M": "Youtube",
     "https://open.spotify.com/embed/user/jhfivkgdtg4s97pwbo1rbvr9v/playlist/6IdR78TOog83PV4XhLDvWN":
       "Spotify",
-    "https://bluelab.blueedge.me": "BlueLab",
-    "https://othello.blueedge.me": "Othello",
+    "https://flappybird.io/": "Flappy Bird",
+    "https://freepacman.org/": "Pacman",
+    "https://maldita.es/": "Maldita",
   };
 
-  const favicons = {
-    "https://andrewstech.me":
-      "https://avatars.githubusercontent.com/u/45342431",
-  };
 
   const isValidURL = (string) => {
     var res = string.match(
@@ -43,12 +35,12 @@ export const EdgeMenu = () => {
     if (iframe && x == 0) {
       iframe.src = iframe.src;
     } else if (iframe && x == 1) {
-      setHist([url, "https://www.bing.com"]);
-      setUrl("https://www.bing.com");
+      setHist([url, HOME_URL]);
+      setUrl(HOME_URL);
       setTyping(false);
     } else if (iframe && x == 2) {
-      setHist([url, "https://www.google.com/webhp?igu=1"]);
-      setUrl("https://www.google.com/webhp?igu=1");
+      setHist([url, HOME_URL]);
+      setUrl(HOME_URL);
       setTyping(false);
     } else if (iframe && x == 3) {
       if (e.key === "Enter") {
@@ -59,7 +51,7 @@ export const EdgeMenu = () => {
             qry = "https://" + qry;
           }
         } else {
-          qry = "https://www.bing.com/search?q=" + qry;
+          qry = `${HOME_URL}${encodeURIComponent(qry)}`;
         }
 
         e.target.value = qry;
